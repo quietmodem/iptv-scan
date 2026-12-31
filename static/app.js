@@ -1614,7 +1614,7 @@ async function showDetail(id) {
 
   const body = `
     <div class="dhead">
-      <div class="dname">${esc(c.remark_name || c.norm_name || "")}</div>
+      <div class="dname">${esc(c.display_name || c.tvg_name || c.norm_name || "")}</div>
       <div class="dsub">${esc(c.group_title || "未分组")} · ${esc(c.resolution || "分辨率未知")}</div>
     </div>
 
@@ -1622,19 +1622,20 @@ async function showDetail(id) {
     ${kv("组播（播放）地址", playUrl, { mono: true })}
     ${kv("对应单播地址", uniUrl, { mono: true })}
 
-    <div class="dsec">回看（catchup）</div>
-    ${kv("是否支持回看", capOn ? "支持" : "不支持", { badge: "", placeholder: "" })}
-    ${kv("回看模式", c.catchup_mode, { mono: true })}
-    ${kv("回看天数", c.catchup_days ? c.catchup_days + " 天" : "")}
-    ${kv("回看地址(catchup-source)", c.catchup_source, { mono: true })}
-    ${kv("回看标识(slug)", c.catchup_slug, { mono: true })}
+    <div class="dsec">回放（catchup）</div>
+    ${kv("支持回放", capOn ? "支持" : "不支持", { badge: "", placeholder: "" })}
+    ${kv("回放模式（catchup）", c.catchup_mode, { mono: true })}
+    ${kv("回放天数（catchup-days）", c.catchup_days ? c.catchup_days + " 天" : "")}
+    ${kv("回放地址（catchup-source）", c.catchup_source, { mono: true })}
+    ${kv("回放标识（slug）", c.catchup_slug, { mono: true })}
 
     <div class="dsec">识别信息</div>
-    ${kv("规范化名称", c.norm_name)}
-    ${kv("备注名称", c.remark_name)}
-    ${kv("分组", c.group_title)}
+    ${kv("标准名称（tvg-name）", c.tvg_name, { mono: true })}
+    ${kv("备注名称（显示名）", c.display_name)}
     ${kv("tvg-id", c.tvg_id, { mono: true })}
-    ${kv("tvg-name", c.tvg_name, { mono: true })}
+    ${kv("分组（group-title）", c.group_title)}
+    ${kv("规范化名称（内部匹配）", c.norm_name)}
+    ${kv("内部备注", c.remark_name)}
 
     <div class="dsec">技术参数</div>
     ${kv("分辨率", c.resolution)}
@@ -1643,10 +1644,10 @@ async function showDetail(id) {
          normTracks(c.audio_tracks).length > 1
            ? { badge: `<span class="badge b-cap">${normTracks(c.audio_tracks).length} 音轨 · 取最优</span>` }
            : {})}
-    ${kv("声道数", c.audio_channels)}
+    ${kv("声道", c.audio_channels)}
     ${kv("全部音轨", normTracks(c.audio_tracks).length ? tracksText(c) : "", { mono: true })}
     ${kv("帧率", c.frame_rate)}
-    ${kv("HDR", c.hdr)}
+    ${kv("动态范围", c.hdr)}
 
     <div class="dsec">状态与时间</div>
     ${kv("启用状态", c.enabled ? "启用" : "禁用")}
@@ -1729,7 +1730,7 @@ async function editChannel(id) {
       </div>
     </div>
     <div class="fieldblock">
-      <div class="kvline"><span class="k">当前状态</span>
+      <div class="kvline"><span class="k">启用状态</span>
         <span class="v">${c.enabled
           ? '<span class="badge b-ok">启用</span>（在订阅中）'
           : '<span class="badge b-off">禁用</span>（已从订阅排除）'}</span></div>
