@@ -2905,6 +2905,8 @@ window.addEventListener("DOMContentLoaded", () => {
   if (bScanView) bScanView.onclick = showScanListText;
   const bAllView = $("#btn-all-view");
   if (bAllView) bAllView.onclick = showAllM3uText;
+  const bShareView = $("#btn-share-view");
+  if (bShareView) bShareView.onclick = showM3uText;
 
   api("/api/scan/status").then(s => {
     if (s.running) pollScan();
