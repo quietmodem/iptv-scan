@@ -333,6 +333,19 @@ probe(url) → probe_once()
 扫描网段在后台「设置」里配置（不预置任何网段），前缀 + 网段**一一对应**，
 可在「设置 → 扫描目标」增删多个「前缀 + 网段」组合（配置 `scan_targets`）。
 
+## 升级与兼容
+
+更新镜像（`docker compose pull && docker compose up -d`）不会动你的数据，兼容承诺：
+
+- **目录布局不变**：`runtime/{data,source,output,backup,baseline}` 挂载路径长期稳定，
+  升级不要求挪目录、改 compose
+- **配置与数据库向后兼容**：`runtime/data/config.json`（含扫描目标、Telegram 设置）
+  与 `iptv.db` 只做增量迁移（加表/加列），旧数据原样保留；新配置项都有默认值
+- **源文件名兼容**：`组播播放列表.m3u`、`原始扫描数据.xlsx` 约定不变；
+  本地回放文件新名 `catchup.m3u`，旧版文件名会被自动发现，已登记的回放来源路径不受影响
+- **订阅地址不变**：`/multicast.m3u`、`/all.m3u`、`/m3u` 端点与 8912 端口保持稳定
+- 每次更新后可用 `curl -s http://<NAS_IP>:8912/api/version` 核对 build 号与频道计数
+
 ## 迁移与恢复
 
 迁移时把整个 `runtime/` 目录拷到新机器即可。
