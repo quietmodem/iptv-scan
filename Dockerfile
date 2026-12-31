@@ -1,29 +1,14 @@
-# ---- 静态 ffprobe（BtbN 构建，只取探测工具，不带完整 ffmpeg，镜像瘦身）----
-# 注：johnvansickle 7.0.2 静态版在 HEVC 中途流探测时会段错误（exit 139），勿换回。
-FROM --platform=$BUILDPLATFORM python:3.11-slim AS ffprobe
-ARG TARGETARCH
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        curl xz-utils ca-certificates \
-    && case "$TARGETARCH" in amd64) FFARCH=linux64 ;; arm64) FFARCH=linuxarm64 ;; *) echo "unsupported arch: $TARGETARCH" && exit 1 ;; esac \
-    && curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-${FFARCH}-gpl-8.1.tar.xz" -o /tmp/ff.tar.xz \
-    && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
-    && mv /tmp/ff/bin/ffprobe /tmp/ffprobe && chmod +x /tmp/ffprobe && ls -lh /tmp/ffprobe
+# Alpine 版：基础系统与 ffmpeg 拆分打包都比 Debian 小得多，镜像体积大幅下降。
+# 注：johnvansickle 7.0.2 静态 ffprobe 在 HEVC 中途流探测时会段错误（exit 139），勿换回。
+FROM python:3.11-alpine
 
-FROM python:3.11-slim
-
-# 时区数据与健康检查用的 curl；探测只依赖静态 ffprobe（见上一阶段）
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        tzdata curl ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-COPY --from=ffprobe /tmp/ffprobe /usr/local/bin/ffprobe
+# ffmpeg 提供 ffprobe 探测；tzdata 时区；curl 健康检查；ca-certificates HTTPS 校验
+RUN apk add --no-cache ffmpeg tzdata curl ca-certificates
 
 # 关键：本项目的所有数据目录都是**中文名**（源数据/输出数据/备份数据/基准数据）。
-# 若容器 locale 为 POSIX/C，Python 的文件系统编码可能退化成 ascii，
-# 访问中文路径会抛 UnicodeEncodeError 导致整个应用起不来。
-# 这里强制 UTF-8（locale + PEP540 UTF-8 模式），彻底规避该风险。
+# musl 默认 UTF-8，再加 PYTHONUTF8 强制，避免中文路径编码问题。
 ENV TZ=Asia/Shanghai \
     LANG=C.UTF-8 \
-    LC_ALL=C.UTF-8 \
     PYTHONUTF8=1 \
     PYTHONIOENCODING=utf-8 \
     PYTHONUNBUFFERED=1 \

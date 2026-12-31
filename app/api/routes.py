@@ -25,7 +25,7 @@ router = APIRouter()
 
 # 构建版本（用于确认容器跑的是不是最新代码：
 # 访问 http://<host>:8912/api/version ，若返回 404 说明镜像是旧的，需要 --build 重建）
-BUILD_ID = "2026.12.31.8"
+BUILD_ID = "2026.12.31.9"
 
 # 扫描状态（单例内存标记）
 SCAN_STATE = {
