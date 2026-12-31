@@ -78,7 +78,7 @@ curl -s http://<NAS_IP>:8912/api/version
 ```
 
 脚本会自动：环境检查 → CRLF 自愈 → 创建数据目录 → 端口占用检查 →
-拉取 GHCR 镜像 → 启动容器 → 打印访问地址 → **`/api/version` 自检**。
+拉取 GHCR 镜像（**amd64 / arm64 多架构**，自动匹配本机）→ 启动容器 → 打印访问地址 → **`/api/version` 自检**。
 **NAS 上无需安装 Python / ffmpeg**（镜像内已含 ffprobe）。
 
 > `/api/version` 返回 **404** = 跑的是旧镜像，执行 `bash deploy.sh update` 拉取最新镜像。
