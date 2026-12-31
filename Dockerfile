@@ -1,9 +1,19 @@
+# ---- 静态 ffprobe（只取探测工具，不带完整 ffmpeg，镜像瘦身）----
+FROM python:3.11-slim AS ffprobe
+ARG TARGETARCH
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl xz-utils ca-certificates \
+    && curl -fsSL "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-${TARGETARCH}-static.tar.xz" -o /tmp/ff.tar.xz \
+    && tar -xJf /tmp/ff.tar.xz --wildcards '*/ffprobe' --strip-components=1 -C /tmp \
+    && /tmp/ffprobe -version | head -1
+
 FROM python:3.11-slim
 
-# 安装 ffmpeg（含 ffprobe）与时区数据
+# 时区数据与健康检查用的 curl；探测只依赖静态 ffprobe（见上一阶段）
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ffmpeg tzdata curl \
+        tzdata curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=ffprobe /tmp/ffprobe /usr/local/bin/ffprobe
 
 # 关键：本项目的所有数据目录都是**中文名**（源数据/输出数据/备份数据/基准数据）。
 # 若容器 locale 为 POSIX/C，Python 的文件系统编码可能退化成 ascii，
