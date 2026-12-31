@@ -1278,7 +1278,7 @@ async function adoptCand(id) {
       <div class="adopt-preview" id="ad-preview"></div>
       <p class="hint">只填**频道名称**即可：tvg-id 与 tvg-name 会自动同步为名称，
         显示名按「名称-分辨率(-帧率)-视频-音频_声道」自动拼装。
-        央视频有同名频道时会自动注入回放参数。</p>
+        回放来源有同名频道时会自动注入回放参数。</p>
     </div>`;
 
   window.__adoptCtx = c;      // 供实时预览用
@@ -1461,7 +1461,7 @@ async function renameCand(id, cur) {
   const named = cur && cur.trim() && !cur.startsWith("未知频道");
   const sug = named ? cur : suggestName(row);
   const v = prompt(
-    "给这个新频道起个名字（把开头「未知频道」改成真实频道名即可；央视频有同名回放将自动注入）：",
+    "给这个新频道起个名字（把开头「未知频道」改成真实频道名即可；回放来源有同名回放将自动注入）：",
     sug);
   if (v === null) return;
   await api(`/api/channels/${id}`, {
@@ -2091,13 +2091,13 @@ async function moveSource(sid, dir) {
 function _sourceFormHtml(name, kind, path) {
   return `
     <div class="form" style="margin:0">
-      <label>来源名称 <input id="src-name" value="${escAttr(name)}" placeholder="如 央视频 / 订阅1"></label>
+      <label>来源名称 <input id="src-name" value="${escAttr(name)}" placeholder="如 回放订阅1"></label>
       <label>来源类型 <select id="src-kind">
         <option value="file" ${kind === "file" ? "selected" : ""}>本地文件</option>
         <option value="remote" ${kind === "remote" ? "selected" : ""}>远程订阅</option>
       </select></label>
       <label>地址 / 路径 <input id="src-path" value="${escAttr(path)}"
-        placeholder="本地：容器内路径（如 源数据/央视频.m3u）；远程：http(s)://…"></label>
+        placeholder="本地：容器内路径（如 源数据/catchup.m3u）；远程：http(s)://…"></label>
       <p class="hint">本地文件需放在容器可访问的路径（默认挂载的 源数据/ 目录即可）。</p>
     </div>`;
 }

@@ -2,12 +2,12 @@
 """清洗被错误注入 catchup 的「组播播放列表.m3u」。
 
 原理：
-  央视频.m3u 中，只有声明了 catchup 属性的条目才真的支持回放。
+  catchup.m3u 中，只有声明了 catchup 属性的条目才真的支持回放。
   早期 bug 使得所有能解析出 slug 的条目都被注入 catchup，
   导致 源数据/组播播放列表.m3u 中多出若干条本不该有的 catchup 行。
 
 做法（保守、可精确还原）：
-  1. 从 央视频.m3u 统计「不支持 catchup」的 tvg-id 集合 set_nosup。
+  1. 从 catchup.m3u 统计「不支持 catchup」的 tvg-id 集合 set_nosup。
   2. 逐行扫描 组播播放列表.m3u：
      - 若某 #EXTINF 行带 catchup= 且其 tvg-id ∈ set_nosup，则剥离该行上的
        catchup / catchup-days / catchup-source 三个属性（回到原始纯直播形态）。
@@ -27,14 +27,14 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 SRC_DIR = BASE / "源数据"
-CATCHUP_FILE = SRC_DIR / "央视频.m3u"
+CATCHUP_FILE = SRC_DIR / "catchup.m3u"
 LIVE_FILE = SRC_DIR / "组播播放列表.m3u"
 
 RE_TVGID = re.compile(r'tvg-id="([^"]*)"')
 
 
 def load_nosupport_ids() -> set[str]:
-    """返回央视频中『不声明 catchup』的 tvg-id 集合。"""
+    """返回回放来源中『不声明 catchup』的 tvg-id 集合。"""
     support: set[str] = set()
     nosupport: set[str] = set()
     cur: str | None = None
@@ -72,7 +72,7 @@ def main() -> int:
         return 2
 
     nosupport = load_nosupport_ids()
-    print(f"央视频「不支持 catchup」的 tvg-id ({len(nosupport)}): {sorted(nosupport)}")
+    print(f"回放来源「不支持 catchup」的 tvg-id ({len(nosupport)}): {sorted(nosupport)}")
 
     original = LIVE_FILE.read_text(encoding="utf-8")
     lines = original.split("\n")

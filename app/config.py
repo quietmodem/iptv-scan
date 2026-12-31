@@ -25,7 +25,7 @@ STATIC_DIR = Path(os.environ.get("IPTV_STATIC_DIR", BASE_DIR / "static"))
 # 源文件名（支持在 config 中覆盖）
 XLSX_FILE = "原始扫描数据.xlsx"
 M3U_LIVE_FILE = "组播播放列表.m3u"
-M3U_CATCHUP_FILE = "央视频.m3u"
+M3U_CATCHUP_FILE = "catchup.m3u"
 
 DB_PATH = DATA_DIR / "iptv.db"
 CONFIG_PATH = DATA_DIR / "config.json"

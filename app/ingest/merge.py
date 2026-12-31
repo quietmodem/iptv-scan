@@ -6,7 +6,7 @@
   2) 原始扫描数据.xlsx —— **扫描目标参考 + 分辨率基准**：
                          提供「哪些地址可能有频道」以及各频道的基准分辨率，
                          不产生候选、不进入在用清单展示。
-  3) 央视频.m3u —— 仅用于给**在用清单**的频道注入回放参数。
+  3) catchup.m3u —— 仅用于给**在用清单**的频道注入回放参数。
 
 技术参数来源（重要）：
   - 分辨率：来自 xlsx 基准数据（历史扫源结果）。
@@ -51,7 +51,7 @@ def match_catchup(name: str, host: str = "", days: int = 0) -> dict | None:
 def import_all(host: str = "",
                days: int = 7, reset: bool = True,
                backup: bool = True) -> dict:
-    """导入基准清单（组播 m3u），并基于 xlsx 计算候选新增、基于央视频注入回放。
+    """导入基准清单（组播 m3u），并基于 xlsx 计算候选新增、基于回放来源注入回放。
 
     重新导入会重建在用清单（base = source='m3u'），因此在 reset 前先备份当前 m3u 输出。
     """

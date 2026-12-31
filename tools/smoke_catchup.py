@@ -2,7 +2,7 @@
 
 覆盖：
   1) 一键清除全部 → 所有频道 support_catchup=0
-  2) 一键注入全部 → 命中央视频的频道 support_catchup=1（injected>0）
+  2) 一键注入全部 → 命中回放来源的频道 support_catchup=1（injected>0）
   3) 选择清除（指定 id）→ 仅该频道回放参数被清
   4) 选择注入（指定 id）→ 该频道重新注入成功
 """
@@ -51,7 +51,7 @@ with TestClient(app) as c:
     print("=== 2) 一键注入全部 ===")
     r = c.post("/api/catchup/inject", json={})
     check("inject 200", r.status_code == 200, r.text[:160])
-    check("injected > 0（命中央视频）", r.json().get("injected", 0) > 0, str(r.json()))
+    check("injected > 0（命中回放来源）", r.json().get("injected", 0) > 0, str(r.json()))
     with sqlite3.connect(str(DB_PATH)) as conn:
         row = conn.execute(
             "SELECT id FROM channel WHERE support_catchup=1 LIMIT 1").fetchone()

@@ -1,7 +1,7 @@
 """回放（catchup）统一数据层。
 
 背景（用户要求，2026-10-12 重构）：
-  原「回放」模块只支持本地「央视频.m3u」注入，回放地址靠 `catchup_host + slug`
+  原「回放」模块只支持本地「catchup.m3u」注入，回放地址靠 `catchup_host + slug`
   拼装。现改为：
 
   1) 回放来源可以是**本地文件**（kind='file'）或**远程订阅链接**（kind='remote'），
@@ -32,7 +32,7 @@ from .safety import log_change
 # 回放文件（上传的本地回放 m3u）存放目录
 CATCHUP_FILES_DIR = DATA_DIR / "回放数据"
 
-# 央视频 tvg-id → 组播 tvg-id 别名（归一化后仍无法直接命中的）
+# 回放来源 tvg-id → 组播 tvg-id 别名（归一化后仍无法直接命中的）
 ALIAS_TVGID = {
     "CGTN英语": "CGTN",
     "CCTV16": "CCTV16-4K",
@@ -286,15 +286,24 @@ def sync_all() -> dict:
 
 
 def ensure_default_source() -> dict:
-    """首次启动迁移：把本地「央视频.m3u」登记为默认回放来源（若来源表为空）。"""
+    """首次启动迁移：把本地「catchup.m3u」登记为默认回放来源（若来源表为空）。"""
     with db() as conn:
         n = conn.execute("SELECT COUNT(*) c FROM catchup_source").fetchone()["c"]
     if n > 0:
         return {"ok": True, "msg": "已有回放来源，跳过默认迁移", "created": False}
     path = os.path.join(SOURCE_DIR, M3U_CATCHUP_FILE)
-    src = add_source("央视频（本地）", "file", path, enabled=1, priority=0)
+    if not os.path.exists(path):
+        # 兼容旧部署的回放文件名：取源目录里除组播清单外的第一个 m3u
+        try:
+            for fn in sorted(os.listdir(SOURCE_DIR)):
+                if fn.lower().endswith(".m3u") and fn != "组播播放列表.m3u":
+                    path = os.path.join(SOURCE_DIR, fn)
+                    break
+        except Exception:
+            pass
+    src = add_source("本地回放来源", "file", path, enabled=1, priority=0)
     return {"ok": True, "created": True, "source": src,
-            "msg": f"已登记默认回放来源：央视频（本地）{path}"}
+            "msg": f"已登记默认回放来源：本地回放来源{path}"}
 
 
 # ---------------- 统一回放频道库 ----------------

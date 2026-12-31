@@ -73,7 +73,7 @@ required = [
     ("requirements.txt", "依赖清单"),
     ("源数据/组播播放列表.m3u", "★ 基准清单（唯一权威）"),
     ("源数据/原始扫描数据.xlsx", "扫描目标清单"),
-    ("源数据/央视频.m3u", "回放参数来源"),
+    ("源数据/catchup.m3u", "回放参数来源"),
     ("data/iptv.db", "★ SQLite 主库"),
     ("data/config.json", "运行配置（含 TG Token）"),
 ]
@@ -171,7 +171,7 @@ try:
         warn("xlsx 解析出 0 行 —— 迁移后扫描清单会是空的")
 except Exception as e:  # noqa: BLE001
     bad(f"原始扫描数据.xlsx 解析失败：{type(e).__name__}: {e}")
-for f in ("源数据/组播播放列表.m3u", "源数据/央视频.m3u"):
+for f in ("源数据/组播播放列表.m3u", "源数据/catchup.m3u"):
     p = ROOT / f
     if p.exists():
         try:

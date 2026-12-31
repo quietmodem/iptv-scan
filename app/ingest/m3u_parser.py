@@ -1,4 +1,4 @@
-"""m3u 解析器：通用 EXTINF 解析 + 组播/央视频两种专用解析。"""
+"""m3u 解析器：通用 EXTINF 解析 + 组播/回放来源两种专用解析。"""
 from __future__ import annotations
 
 import re

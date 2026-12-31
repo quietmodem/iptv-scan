@@ -26,7 +26,7 @@ log = logging.getLogger("iptv")
 async def lifespan(app: FastAPI):
     ensure_dirs()
     init_db()
-    # 回放模块：登记默认本地「央视频.m3u」来源并同步统一回放库（幂等）。
+    # 回放模块：登记默认本地「catchup.m3u」来源并同步统一回放库（幂等）。
     # 须在首次导入**之前**执行，这样首次导入即可按统一回放库自动注入回放。
     try:
         from .catchup import ensure_default_source, sync_all

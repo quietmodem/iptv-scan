@@ -25,7 +25,7 @@ router = APIRouter()
 
 # 构建版本（用于确认容器跑的是不是最新代码：
 # 访问 http://<host>:8912/api/version ，若返回 404 说明镜像是旧的，需要 --build 重建）
-BUILD_ID = "2026.12.31.2"
+BUILD_ID = "2026.12.31.3"
 
 # 扫描状态（单例内存标记）
 SCAN_STATE = {
@@ -664,7 +664,7 @@ def _apply_adopt_edits(cid: int, body: dict) -> list[str]:
 def enable_channel(cid: int, body: Optional[dict] = None):
     """纳入清单：把「变化-新增」频道加入在用清单；或接受「变化-分辨率」的新分辨率。
 
-    新增：若央视频里存在对应回放数据，**自动注入 catchup 参数**。
+    新增：若回放来源里存在对应回放数据，**自动注入 catchup 参数**。
     分辨率变化：保留探测到的新分辨率，清除变化标记。
 
     body（可选，「加入清单」弹窗提交）支持字段：
@@ -711,7 +711,7 @@ def enable_channel(cid: int, body: Optional[dict] = None):
     # 纳入/保留分辨率 属于「频道变化」流程：不即时备份，
     # 待「频道变化」页全部处理完成后再统一固化+备份（见 baseline.freeze_baseline）。
 
-    # 回放自动注入：按名称在央视频里匹配
+    # 回放自动注入：按名称在回放来源里匹配
     cap = None
     try:
         cap = match_catchup(label) or match_catchup(row["tvg_id"] or "")
@@ -768,7 +768,7 @@ def enable_channel(cid: int, body: Optional[dict] = None):
             "catchup_slug": cap["slug"] if cap else None,
             "edited": edited, "frozen": frozen,
             "msg": (f"已纳入，并自动注入回放（{cap['slug']}）" if cap
-                    else "已纳入（央视频无对应回放数据）")}
+                    else "已纳入（回放来源无对应回放数据）")}
 
 
 @router.post("/api/channels/{cid}/reconcile")
@@ -976,7 +976,7 @@ def benchmark_scan_adopt(body: dict):
 
     入参：{"urls": [...], "group_title": "可选分组"}。
     行为：为每个 URL 在 channel 表创建/启用为 source='m3u' 的在用条目，
-          按央视频自动注入回放（如可匹配），追加到分组末尾。
+          按回放来源自动注入回放（如可匹配），追加到分组末尾。
     备份：属于「在用清单调整」，不即时备份；标记当天有调整，
           在**下次扫描前**统一备份组播清单 + 扫描数据。
     """

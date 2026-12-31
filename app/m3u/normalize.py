@@ -1,7 +1,7 @@
 """名称归一化工具。
 
 仅保留 `norm_key`：把频道名（tvg-id / tvg-name / 备注名）归一化为统一比对键，
-用于回放参数匹配（央视频 → 组播清单）。其余历史遗留的显示名/编码解析函数
+用于回放参数匹配（回放来源 → 组播清单）。其余历史遗留的显示名/编码解析函数
 （parse_display_tail / build_display_name / normalize_resolution 等）已随
 「技术参数一律以扫描结果为准」的重构删除，避免与 xlsx_importer / prober 重复。
 """
