@@ -1,11 +1,13 @@
-# ---- 静态 ffprobe（只取探测工具，不带完整 ffmpeg，镜像瘦身）----
+# ---- 静态 ffprobe（BtbN 构建，只取探测工具，不带完整 ffmpeg，镜像瘦身）----
+# 注：johnvansickle 7.0.2 静态版在 HEVC 中途流探测时会段错误（exit 139），勿换回。
 FROM --platform=$BUILDPLATFORM python:3.11-slim AS ffprobe
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl xz-utils ca-certificates \
-    && curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-${TARGETARCH}-static.tar.xz" -o /tmp/ff.tar.xz \
+    && case "$TARGETARCH" in amd64) FFARCH=linux64 ;; arm64) FFARCH=linuxarm64 ;; *) echo "unsupported arch: $TARGETARCH" && exit 1 ;; esac \
+    && curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-${FFARCH}-gpl-8.1.tar.xz" -o /tmp/ff.tar.xz \
     && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
-    && mv /tmp/ff/ffprobe /tmp/ffprobe && chmod +x /tmp/ffprobe && ls -lh /tmp/ffprobe
+    && mv /tmp/ff/bin/ffprobe /tmp/ffprobe && chmod +x /tmp/ffprobe && ls -lh /tmp/ffprobe
 
 FROM python:3.11-slim
 
