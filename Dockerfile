@@ -1,11 +1,11 @@
 # ---- 静态 ffprobe（只取探测工具，不带完整 ffmpeg，镜像瘦身）----
-FROM python:3.11-slim AS ffprobe
+FROM --platform=$BUILDPLATFORM python:3.11-slim AS ffprobe
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl xz-utils ca-certificates \
-    && curl -fsSL "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-${TARGETARCH}-static.tar.xz" -o /tmp/ff.tar.xz \
+    && curl -fsSL --retry 5 --retry-all-errors "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-${TARGETARCH}-static.tar.xz" -o /tmp/ff.tar.xz \
     && tar -xJf /tmp/ff.tar.xz --wildcards '*/ffprobe' --strip-components=1 -C /tmp \
-    && /tmp/ffprobe -version | head -1
+    && chmod +x /tmp/ffprobe && ls -lh /tmp/ffprobe
 
 FROM python:3.11-slim
 
