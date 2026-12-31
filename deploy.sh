@@ -45,12 +45,12 @@ check_env() {
 
 # ---------- 2. 目录准备 ----------
 prepare_dirs() {
-  for d in data 源数据 输出数据 备份数据 基准数据; do
+  for d in runtime/data runtime/source runtime/output runtime/backup runtime/baseline; do
     if [ ! -d "$d" ]; then mkdir -p "$d"; info "创建目录：$d"; fi
   done
   # 源数据缺失时给出明确提示（否则无法导入基准清单）
-  if [ ! -f "源数据/组播播放列表.m3u" ]; then
-    warn "未找到 源数据/组播播放列表.m3u —— 这是基准清单，请先放入该文件！"
+  if [ ! -f "runtime/source/组播播放列表.m3u" ]; then
+    warn "未找到 runtime/source/组播播放列表.m3u —— 这是基准清单，请先放入该文件（模板见 examples/）！"
   fi
 }
 

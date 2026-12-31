@@ -35,7 +35,7 @@ echo 可用：install ^| update ^| status ^| stop ^| down ^| logs
 exit /b 1
 
 :prepare
-for %%d in (data 源数据 输出数据 备份数据 基准数据) do (
+for %%d in (runtime\data runtime\source runtime\output runtime\backup runtime\baseline) do (
   if not exist "%%d" mkdir "%%d"
 )
 exit /b 0

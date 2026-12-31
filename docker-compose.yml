@@ -32,12 +32,12 @@ services:
       - TZ=Asia/Shanghai
       # TG Token/ChatID 在后台「设置」页填写，保存在 data/config.json
     volumes:
-      - ./data:/data                    # 数据库与配置（迁移时打包此目录）
+      - ./runtime/data:/data                    # 数据库与配置（迁移时打包此目录）
       # 源数据需**可写**：后台「加入在用清单」会把入库标记回写到 原始扫描数据.xlsx
-      - ./源数据:/app/源数据
-      - ./输出数据:/app/输出数据          # 生成的 m3u 与扫描报告
-      - ./备份数据:/app/备份数据          # m3u 自动备份与变更日志
-      - ./基准数据:/app/基准数据          # 固化基准的历史版本
+      - ./runtime/source:/app/源数据
+      - ./runtime/output:/app/输出数据          # 生成的 m3u 与扫描报告
+      - ./runtime/backup:/app/备份数据          # m3u 自动备份与变更日志
+      - ./runtime/baseline:/app/基准数据          # 固化基准的历史版本
     networks:
       - iptvnet
 
@@ -47,8 +47,8 @@ networks:
 
 # ---------------------------------------------------------------
 # 迁移恢复速记：
-#   1) 把本项目目录整体拷贝到 NAS（含 data/、源数据/、输出数据/）
+#   1) 把本项目目录整体拷贝到 NAS（运行数据都在 runtime/ 下）
 #   2) docker compose pull && docker compose up -d
 #   3) 浏览器打开 http://<NAS_IP>:8912 进入后台
-# 详见 输出数据/迁移恢复说明.md
+# 首次使用见 examples/README.md（模板说明）
 # ---------------------------------------------------------------

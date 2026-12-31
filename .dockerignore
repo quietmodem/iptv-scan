@@ -15,11 +15,8 @@ __pycache__/
 Thumbs.db
 
 # 本机数据（通过 volume 挂载，不打包进镜像）
-data/
-备份数据/
-基准数据/
-输出数据/
-源数据/
+runtime/
+examples/
 
 # 文档
 *.md

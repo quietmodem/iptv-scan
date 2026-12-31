@@ -1,0 +1,3 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="EXAMPLE1" tvg-name="示例频道一" group-title="示例分组" catchup="default" catchup-days="7" catchup-source="http://example.invalid/catchup/example1.m3u8?playseek=${(b)yyyyMMddHHmmss}-${(e)yyyyMMddHHmmss}",示例频道一
+http://example.invalid/live/example1.m3u8
