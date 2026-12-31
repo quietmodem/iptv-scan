@@ -1,0 +1,21 @@
+# 本地数据与敏感配置，永不入库
+data/*
+!data/.gitkeep
+源数据/*
+!源数据/.gitkeep
+输出数据/*
+!输出数据/.gitkeep
+备份数据/*
+!备份数据/.gitkeep
+基准数据/*
+!基准数据/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+config.json
+.env
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.log

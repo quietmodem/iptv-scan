@@ -1,0 +1,54 @@
+services:
+  iptv-scan:
+    image: ghcr.io/quietmodem/iptv-scan:latest
+    # 本地构建可改为 build: . 并去掉 image 行
+    container_name: iptv-scan
+    restart: unless-stopped
+    # 组播已由 rtp2httpd 转为内网单播地址，容器作为普通 HTTP 客户端即可，
+    # 无需 host 网络。若你的 rtp2httpd 与 NAS 不同机，确保网络可达。
+    ports:
+      - "8912:8912"          # 后台与 /m3u 订阅地址
+    # ---- 资源上限（扫描时 ffprobe 并发会吃 CPU/内存）----
+    # 注意：群晖 DSM 内核**不支持 CPU CFS 调度器**，不能设 `cpus`（NanoCPUs），
+    # 否则报 "NanoCPUs can not be set ... CPU CFS scheduler"。
+    # CPU 占用改由后台「设置」页的 scan_concurrency（默认 4）控制，卡顿调到 2。
+    deploy:
+      resources:
+        limits:
+          memory: 512M       # 内存硬上限（超出会被 OOM 重启，故留足余量）
+          pids: 256          # 进程数上限：防止 ffprobe 并发失控时 fork 爆掉
+        reservations:
+          memory: 128M       # 常驻保底
+    # （老版 docker-compose v1 不认 deploy，可改用下面两行替代）
+    # mem_limit: 512m
+    # cpus: 1.0
+    # 日志上限：避免长期运行把 NAS 磁盘写满
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      - TZ=Asia/Shanghai
+      # TG Token/ChatID 在后台「设置」页填写，保存在 data/config.json
+    volumes:
+      - ./data:/data                    # 数据库与配置（迁移时打包此目录）
+      # 源数据需**可写**：后台「加入在用清单」会把入库标记回写到 原始扫描数据.xlsx
+      - ./源数据:/app/源数据
+      - ./输出数据:/app/输出数据          # 生成的 m3u 与扫描报告
+      - ./备份数据:/app/备份数据          # m3u 自动备份与变更日志
+      - ./基准数据:/app/基准数据          # 固化基准的历史版本
+    networks:
+      - iptvnet
+
+networks:
+  iptvnet:
+    driver: bridge
+
+# ---------------------------------------------------------------
+# 迁移恢复速记：
+#   1) 把本项目目录整体拷贝到 NAS（含 data/、源数据/、输出数据/）
+#   2) docker compose pull && docker compose up -d
+#   3) 浏览器打开 http://<NAS_IP>:8912 进入后台
+# 详见 输出数据/迁移恢复说明.md
+# ---------------------------------------------------------------

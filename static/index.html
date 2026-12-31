@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+<meta name="theme-color" content="#5b5bd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light">
+<title>IPTV 扫源工具 · 后台</title>
+<link rel="stylesheet" href="/static/style.css?v=202610126">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"></span>IPTV 扫源工具</div>
+  <nav>
+    <button class="tab active" data-tab="channels">入库频道</button>
+    <button class="tab" data-tab="changes">候选频道 <span id="tab-badge" class="tabbadge" style="display:none">0</span></button>
+    <button class="tab" data-tab="scan">扫描</button>
+    <button class="tab" data-tab="catchup">回放</button>
+    <button class="tab" data-tab="backup">备份</button>
+    <button class="tab" data-tab="baseline">基准</button>
+    <button class="tab" data-tab="share">分享</button>
+    <button class="tab" data-tab="settings">设置</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 风险告警横幅 -->
+  <div id="risk-banner" class="banner banner-danger" style="display:none"></div>
+
+  <!-- 概览 -->
+  <section id="overview" class="cards"></section>
+
+  <!-- 入库频道（原「在用清单」） -->
+  <section id="tab-channels" class="tabpane active">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="f-q" class="grow" placeholder="搜索 标准名称 / 备注名称 / tvg-id">
+        <label class="chk"><input type="checkbox" id="f-exact"> 精确搜索</label>
+        <select id="f-group"><option value="">全部分组</option></select>
+        <select id="f-res" title="按分辨率筛选"><option value="">全部分辨率</option></select>
+        <label class="chk" title="异常 = 扫描时探测失败（连不上/无响应）的频道"><input type="checkbox" id="f-abn"> 仅异常</label>
+        <label class="chk" title="只看已禁用（已从订阅中排除）的频道"><input type="checkbox" id="f-disabled"> 仅禁用</label>
+        <span class="spacer"></span>
+        <span id="sel-count" class="selcount" style="display:none"></span>
+        <button id="btn-health" class="btn" title="对勾选频道（未勾选则为本页全部）执行 ffprobe 探测：核查有效性并更新分辨率/音视频">健康扫描</button>
+        <button id="btn-batch-group" class="btn">修改分组</button>
+        <button id="btn-batch-disable" class="btn" title="批量禁用勾选频道（从订阅中排除，可再启用）">禁用</button>
+        <button id="btn-batch-enable" class="btn" title="批量启用勾选频道（重新加入订阅）">启用</button>
+        <button id="btn-batch-delete" class="btn danger" title="批量删除勾选频道（失效频道彻底删除，其余退库到扫描清单）">删除</button>
+        <button id="btn-ch-export" class="btn" title="按当前筛选条件导出全部频道为 CSV">导出列表</button>
+        <button id="btn-sort-save" class="btn primary" style="display:none">保存排序</button>
+        <button id="btn-sort-cancel" class="btn" style="display:none">取消排序</button>
+        <button id="btn-sort-mode" class="btn">拖动排序</button>
+        <button id="btn-group-sort" class="btn" title="按分组整体调整顺序，组内顺序保持不变">分组排序</button>
+        <button id="btn-reload" class="btn">重新导入源数据</button>
+        <button id="btn-regen" class="btn">重新生成 m3u</button>
+      </div>
+      <p class="hint"><b>基准</b>：在用组播播放列表。此处的启用/禁用、修改直接决定订阅内容。</p>
+      <p class="hint"><b>筛选</b>：<b>仅异常</b> = 扫描探测失败；<b>仅禁用</b> = 已从订阅排除。</p>
+      <p class="hint"><b>健康扫描</b>：点某行「体检」单独探测，或勾选 / 全选后点「健康扫描」批量探测 —— 核查有效性并更新分辨率、音视频、声道、帧率；不产生频道变化、不改名、不固化基准。</p>
+      <div id="sort-tip" class="banner info" style="display:none">拖动模式：按住行左侧的 <b>⋮⋮</b> 图标上下拖动排序；先勾选多个频道再拖动，可整块一起移动。完成后点「保存排序」。</div>
+      <div class="tablewrap">
+        <table id="ch-table">
+          <thead><tr>
+            <th class="col-sort" style="display:none">序</th>
+            <th class="col-chk"><input type="checkbox" id="chk-all" title="全选本页"></th>
+            <th>#</th><th>标准名称</th><th>备注名称</th><th>分组</th>
+            <th>分辨率</th><th>视频</th><th>帧率</th><th>动态范围</th>
+            <th>音频</th><th>声道</th><th>回放</th>
+            <th>状态</th><th>最后在线</th><th>操作</th>
+          </tr></thead>
+          <tbody id="ch-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="p-prev" class="btn mini">上一页</button>
+        <span id="p-info" class="hint"></span>
+        <button id="p-next" class="btn mini">下一页</button>
+        <label class="hint" style="margin-left:8px">每页
+          <select id="p-size" class="mini">
+            <option>50</option><option selected>100</option><option>150</option>
+            <option>200</option><option>300</option><option>500</option>
+          </select> 条
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 候选频道 -->
+  <section id="tab-changes" class="tabpane">
+    <div class="panel">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="change">候选清单</button>
+        <button class="subtab" data-sub="bench">扫描清单未入库</button>
+      </div>
+
+      <!-- 子页：候选清单 -->
+      <div id="sub-change" class="subpane active">
+        <div class="toolbar">
+          <button id="btn-load-cand" class="btn">刷新候选清单</button>
+          <button id="btn-clear-changes" class="btn danger">一键清空（忽略本次扫描）</button>
+          <button id="btn-cand-export" class="btn" title="导出当前候选清单为 CSV">导出列表</button>
+          <span id="freeze-tip" class="hint"></span>
+          <span class="spacer"></span>
+        </div>
+        <div id="freeze-banner" class="banner" style="display:none"></div>
+        <p class="hint">候选清单 = 扫描比对<b>（相对上一版扫描清单<span id="chg-base"></span>）</b>得出的变化，以及从「扫描清单未入库」手动加入的频道。<b>新增</b> → 纳入清单 / 忽略（忽略会回到扫描清单）　<b>分辨率变化</b> → 保留 / 忽略　<b>失效</b> → 删除 / 忽略</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>类型</th><th>名称</th><th>分辨率</th><th>视频</th><th>音频</th>
+              <th>声道</th><th>帧率</th><th>动态范围</th><th>地址</th><th>回放</th><th>操作</th>
+            </tr></thead>
+            <tbody id="cand-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="cp-prev" class="btn mini">上一页</button>
+          <span id="cp-info" class="hint"></span>
+          <button id="cp-next" class="btn mini">下一页</button>
+          <label class="hint" style="margin-left:8px">每页
+            <select id="cp-size" class="mini">
+              <option>50</option><option selected>100</option><option>150</option>
+              <option>200</option><option>300</option><option>500</option>
+            </select> 条
+          </label>
+        </div>
+      </div>
+
+      <!-- 子页：基准扫描未入库 -->
+      <div id="sub-bench" class="subpane">
+        <div class="toolbar">
+          <input id="b-q" class="grow" placeholder="搜索 名称 / 地址">
+          <label class="chk"><input type="checkbox" id="b-exact"> 精确搜索</label>
+          <select id="b-res"><option value="">全部分辨率</option></select>
+          <label class="chk" title="只看扫描探测失败（不在线）的频道"><input type="checkbox" id="b-abn"> 仅异常</label>
+          <span class="spacer"></span>
+          <span id="b-sel" class="selcount" style="display:none"></span>
+          <input id="b-group" class="grow" placeholder="加入分组（留空=沿用原分组）" list="b-group-list">
+          <datalist id="b-group-list"></datalist>
+          <button id="btn-bench-health" class="btn" title="对勾选频道（未勾选则为本页全部）执行 ffprobe 探测：核查有效性并更新分辨率/音视频">健康扫描</button>
+          <button id="btn-bench-adopt" class="btn primary" title="把勾选频道加入候选清单，再在候选清单里纳入在用清单">加入候选清单</button>
+          <button id="btn-bench-export" class="btn" title="按当前筛选条件导出全部未入库频道为 CSV">导出列表</button>
+          <button id="btn-bench-refresh" class="btn">刷新</button>
+          <button id="btn-bench-reimport" class="btn" title="清空并重新从源清单导入扫描清单（自愈用）">重新导入</button>
+        </div>
+        <p class="hint">点某行「体检」单独探测该地址；勾选或全选后点「健康扫描」可批量探测，核查有效性并回填分辨率 / 音视频 / 声道 / 帧率。</p>
+        <div id="bench-banner" class="banner info" style="display:none"></div>
+        <div id="bench-stats" class="statsrow"></div>
+        <div id="bench-diag" class="banner warn" style="display:none"></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th class="col-chk"><input type="checkbox" id="b-chk-all" title="全选本页"></th>
+              <th>#</th><th>备注名称</th><th>分辨率</th><th>视频</th><th>音频</th>
+              <th>声道</th><th>帧率</th><th>动态范围</th><th>状态</th><th>地址</th><th>xlsx标记</th>
+              <th>操作</th>
+            </tr></thead>
+            <tbody id="bench-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="b-prev" class="btn mini">上一页</button>
+          <span id="b-info" class="hint"></span>
+          <button id="b-next" class="btn mini">下一页</button>
+          <label class="hint" style="margin-left:8px">每页
+            <select id="b-size" class="mini">
+              <option>50</option><option selected>100</option><option>150</option>
+              <option>200</option><option>300</option><option>500</option>
+            </select> 条
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 扫描 -->
+  <section id="tab-scan" class="tabpane">
+    <div class="toolbar">
+      <button id="btn-scan" class="btn primary">立即扫描</button>
+      <button id="btn-scan-stop" class="btn danger" style="display:none" title="停止本次扫描（已探测部分不入库）">停止扫描</button>
+      <span id="scan-status" class="hint">空闲</span>
+      <span class="spacer"></span>
+      <button id="btn-scan-compare" class="btn" title="把「扫描历史」里当前选中那条的差异，重新应用到候选清单（相当于重新比对一次）">手动比对</button>
+      <button id="btn-clear-changes2" class="btn danger">一键清空本次结果</button>
+    </div>
+    <div id="scan-prog" class="scanprog" style="display:none">
+      <div class="barwrap"><div class="bar" id="scan-bar"></div></div>
+      <div class="scanprog-text" id="scan-prog-text"></div>
+    </div>
+    <p class="hint">扫描耗时取决于「并发数 × 单地址超时」。开了失败重试后，只有探不通的地址会多花时间。</p>
+    <div class="scanlayout">
+      <div class="cardpanel">
+        <h3>扫描历史</h3>
+        <div id="runs-list"></div>
+      </div>
+      <div class="cardpanel">
+        <h3>差异明细 <span id="diff-title" class="hint"></span></h3>
+        <div id="diff-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 回放 -->
+  <section id="tab-catchup" class="tabpane">
+    <div class="panel">
+      <div class="fieldhead">
+        <span>回放来源（本地文件 / 远程订阅，勾选启用 + 优先级排序）</span>
+        <div>
+          <button id="btn-cap-src-add" class="btn mini">+ 添加来源</button>
+          <button id="btn-cap-src-upload" class="btn mini">上传文件</button>
+          <button id="btn-cap-src-syncall" class="btn mini">立即全部同步</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>启用</th><th>优先级</th><th>名称</th><th>类型</th>
+            <th>地址 / 路径</th><th>回放频道数</th><th>最近同步</th><th>操作</th>
+          </tr></thead>
+          <tbody id="cap-src-tbody"></tbody>
+        </table>
+      </div>
+      <p class="hint">优先级数值越小越靠前；一个频道命中多个来源时，默认取<strong>优先级最高</strong>的回放参数自动注入。</p>
+
+      <h3>回放频道（有回放参数的频道）</h3>
+      <div class="toolbar">
+        <input id="cap-q" class="grow" placeholder="搜索 频道名称 / tvg-id">
+        <span id="catchup-sel" class="selcount" style="display:none"></span>
+        <span class="spacer"></span>
+        <button id="btn-catchup-inject" class="btn primary">一键注入全部</button>
+        <button id="btn-catchup-clear" class="btn danger">一键清除全部</button>
+        <button id="btn-regen2" class="btn">重新生成 m3u</button>
+      </div>
+      <div id="catchup-preview"></div>
+    </div>
+  </section>
+
+  <!-- 备份 / 变更 -->
+  <section id="tab-backup" class="tabpane">
+    <div class="panel">
+      <div class="toolbar">
+        <button id="btn-backup-now" class="btn primary">立即备份（扫描清单 + 组播清单）</button>
+        <button id="btn-refresh-backup" class="btn">刷新</button>
+        <span id="backup-msg" class="hint"></span>
+      </div>
+      <div id="backup-pending" class="banner info" style="display:none"></div>
+      <p class="hint">频道增减不即时备份；当天有调整会在<b>下次扫描前</b>自动补备或在处理完成后统一固化。
+        每行可<b>下载 m3u / CSV</b>：m3u 按当前顺序输出，CSV 含顺序与技术参数
+        （分辨率、视频/音频编码、声道、帧率、动态范围、回放）。</p>
+      <h3>备份列表</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>备份文件</th><th>条目数</th><th>大小</th><th>时间</th><th>原因</th><th>操作</th>
+          </tr></thead>
+          <tbody id="backup-tbody"></tbody>
+        </table>
+      </div>
+      <h3>变更日志</h3>
+      <div id="change-log" class="logbox"></div>
+    </div>
+  </section>
+
+  <!-- 基准版本 -->
+  <section id="tab-baseline" class="tabpane">
+    <div class="panel">
+      <div class="toolbar">
+        <button id="btn-freeze" class="btn primary">立即固化当前为基准</button>
+        <button id="btn-refresh-baseline" class="btn">刷新</button>
+        <span id="baseline-msg" class="hint"></span>
+      </div>
+      <p class="hint">「候选频道」处理完成后自动固化为下轮基准，保留 <b id="keep-num">10</b> 个版本可回退。</p>
+      <div id="baseline-status" class="banner" style="display:none"></div>
+      <h3>基准版本历史</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>版本</th><th>固化时间</th><th>在用条数</th><th>扫描条数</th>
+            <th>原因</th><th>状态</th><th>操作</th>
+          </tr></thead>
+          <tbody id="baseline-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分享 -->
+  <section id="tab-share" class="tabpane">
+    <div class="panel">
+      <h3>播放器订阅地址</h3>
+      <p class="hint">填入播放器（Kodi / TiviMate / PotPlayer 等）的 m3u 订阅即可点播。</p>
+      <div class="sharebox">
+        <input id="share-url" readonly>
+        <button id="btn-copy" class="btn primary">复制</button>
+      </div>
+      <p class="hint" id="share-hint"></p>
+
+      <h3>全量频道订阅（扫描清单）</h3>
+      <p class="hint"><b>all.m3u</b>：含扫描到的所有频道，group-title 区分 <b>已入库 / 未入库</b>。</p>
+      <div class="sharebox">
+        <input id="share-url-all" readonly>
+        <button id="btn-copy-all" class="btn primary">复制</button>
+        <button id="btn-all-view" class="btn">显示</button>
+      </div>
+
+      <h3>输出数据</h3>
+      <p class="hint">「下载」保存 m3u；「显示」以纯文本查看。</p>
+      <div class="sharebox">
+        <input id="outfile-name" readonly value="multicast.m3u">
+        <button id="btn-out-download" class="btn primary">下载</button>
+        <button id="btn-out-view" class="btn">显示</button>
+      </div>
+      
+      <h3>扫描清单输出 + 分析</h3>
+      <p class="hint">扫描清单导出为文本，<b>头部附分析</b>：频道总数、已入库/未入库、入库率、分辨率分布。</p>
+      <div class="sharebox">
+        <input id="outfile-name-scan" readonly value="scan_list.txt">
+        <button id="btn-scan-download" class="btn primary">下载</button>
+        <button id="btn-scan-view" class="btn">显示</button>
+      </div>
+      <div id="scan-analysis" class="analysisbox"></div>
+    </div>
+  </section>
+
+  <!-- 设置 -->
+  <section id="tab-settings" class="tabpane">
+    <div class="panel">
+      <div class="form">
+        <label>Telegram Bot Token <input id="cfg-tg_bot_token" placeholder="123456:ABC..."></label>
+        <label>Telegram Chat ID <input id="cfg-tg_chat_id" placeholder="例如 -1001234567890"></label>
+        <div class="toolbar" style="margin:-4px 0 6px">
+          <button id="btn-tg-test" class="btn mini">发送测试通知</button>
+        </div>
+        <label>回放天数（来源未声明时默认）
+          <input id="cfg-catchup_days" type="number" min="1" max="30"></label>
+        <label>回放订阅定时更新规则 (cron 分 时 日 月 周) <input id="cfg-catchup_cron_expr" placeholder="0 4 * * *"></label>
+        <label>启用回放订阅定时更新 <select id="cfg-catchup_cron_enabled"><option value="1">开启</option><option value="0">关闭</option></select></label>
+        <label>扫描并发数（线程） <input id="cfg-scan_concurrency" type="number" min="1" max="64"></label>
+        <label>扫描超时(秒) <input id="cfg-scan_timeout" type="number" min="1"></label>
+        <p class="hint">扫描吃资源主要在**并发数**：每个并发就是一个 ffprobe 进程。
+          NAS 卡顿就把并发调到 2、超时调到 6；容器本身的 CPU/内存上限见 docker-compose.yml
+          （默认 1 核 / 512M）。开了重试（默认 2 次）后，只有失败的地址会多耗时间。</p>
+        <label>探测采样量 probe_probesize（字节，默认 5000000 = 5MB）
+          <input id="cfg-probe_probesize" type="number" min="100000"></label>
+        <label>探测分析时长 probe_analyzeduration（微秒，默认 3000000 = 3 秒）
+          <input id="cfg-probe_analyzeduration" type="number" min="0"></label>
+        <label>探测失败重试次数 probe_retries（0=不重试，建议 2）
+          <input id="cfg-probe_retries" type="number" min="0" max="5"></label>
+        <label>重试退避基数 probe_retry_delay（秒，逐次 ×N）
+          <input id="cfg-probe_retry_delay" type="number" min="0" step="0.5"></label>
+        <label>并发启动错峰 probe_throttle_ms（毫秒，0=关闭；链路抖动可设 300~800）
+          <input id="cfg-probe_throttle_ms" type="number" min="0" step="100"></label>
+        <label>多音轨保护 <select id="cfg-keep_multi_audio_track">
+          <option value="1">开启（已记录多轨时，本次只探到 1 轨则不降级）</option>
+          <option value="0">关闭（一律以本次探测结果为准）</option>
+        </select></label>
+        <label>定时规则 (cron 分 时 日 月 周) <input id="cfg-cron_expr" placeholder="0 3 * * *"></label>
+        <label>启用定时扫描 <select id="cfg-cron_enabled"><option value="1">开启</option><option value="0">关闭</option></select></label>
+        <label>风险·变动占比阈值（如 0.15 = 15%）<input id="cfg-risk_change_ratio"></label>
+        <label>风险·变动数量阈值（个）<input id="cfg-risk_change_abs"></label>
+        <label>基准版本保留个数（≥10）<input id="cfg-keep_baseline_versions"></label>
+      </div>
+      <div class="fieldblock">
+        <div class="fieldhead">
+          <span>扫描目标（前缀 + 网段 + 端口 一一对应，可增删多个）</span>
+          <button id="btn-add-starget" class="btn mini">+ 添加组合</button>
+        </div>
+        <div id="starget-list" class="stargetlist"></div>
+        <p class="hint">每行一组「地址前缀 + 网段 + 端口」，端口追加到每个探测地址末尾。
+          同一网段可配不同前缀/端口（对应不同 rtp2httpd 实例或端口）。
+          例如前缀 <code>http://192.168.1.254:4022/rtp/</code> + 网段 <code>239.0.0.0/24</code> + 端口 <code>4056</code>。</p>
+      </div>
+      <div class="toolbar" style="margin-top:14px">
+        <button id="btn-save-cfg" class="btn primary">保存设置</button>
+        <span id="cfg-msg" class="hint"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<!-- 健康扫描进度浮层 -->
+<div id="health-prog" class="hprog" style="display:none">
+  <div class="hprog-box">
+    <div class="hprog-title">健康扫描中…</div>
+    <div class="barwrap"><div id="hprog-bar" class="bar inc" style="width:0%"></div></div>
+    <div id="hprog-text" class="hprog-text">已完成 0 / 0</div>
+    <div class="hprog-actions">
+      <button id="hprog-stop" class="btn mini danger">停止</button>
+      <button id="hprog-close" class="btn mini" style="display:none">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用模态对话框（扫描探测失败提示重试/取消等） -->
+<div id="modal" class="modal" style="display:none">
+  <div class="modal-box">
+    <h3 id="modal-title">提示</h3>
+    <div id="modal-body" class="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<script src="/static/app.js?v=202610126"></script>
+</body>
+</html>
