@@ -503,3 +503,16 @@ tr[draggable="true"]:hover{background:#f8f9ff}
 .adopt-preview{margin-top:8px;font-size:12px;color:#4b5563}
 .adopt-preview code{background:rgba(91,91,214,.10);color:#3b3bb8;border-radius:6px;
   padding:2px 7px;word-break:break-all}
+
+/* ---- 回放来源表：固定布局，操作列永远可见（长状态/长地址省略号截断） ---- */
+.cap-src-table{table-layout:fixed;width:100%}
+.cap-src-table th:nth-child(1){width:48px}
+.cap-src-table th:nth-child(2){width:92px}
+.cap-src-table th:nth-child(3){width:140px}
+.cap-src-table th:nth-child(4){width:96px}
+.cap-src-table th:nth-child(6){width:88px}
+.cap-src-table th:nth-child(7){width:270px}
+.cap-src-table th:nth-child(8){width:196px}
+.cap-src-table td{overflow:hidden;text-overflow:ellipsis}
+.cap-src-table td.ops{overflow:visible}
+.cap-src-table td.url{max-width:none}

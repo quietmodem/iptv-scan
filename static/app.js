@@ -2024,8 +2024,8 @@ async function loadCatchupSources() {
       <td>${kindTag}</td>
       <td class="url" title="${escAttr(s.path)}">${esc(s.path)}</td>
       <td>${s.entry_count ?? 0}</td>
-      <td>${esc(s.last_sync_at || "")} <span class="${fail ? "muted" : ""}">${esc(s.last_status || "")}</span></td>
-      <td>
+      <td class="cap-sync-cell" title="${escAttr((s.last_sync_at || "") + " " + (s.last_status || ""))}">${esc(s.last_sync_at || "")} <span class="${fail ? "muted" : ""}">${esc(s.last_status || "")}</span></td>
+      <td class="ops">
         <button class="btn mini cap-sync" data-id="${s.id}">同步</button>
         <button class="btn mini cap-edit" data-id="${s.id}">编辑</button>
         <button class="btn mini danger cap-del" data-id="${s.id}">删除</button>
