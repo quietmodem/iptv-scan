@@ -25,7 +25,7 @@ router = APIRouter()
 
 # 构建版本（用于确认容器跑的是不是最新代码：
 # 访问 http://<host>:8912/api/version ，若返回 404 说明镜像是旧的，需要 --build 重建）
-BUILD_ID = "2026.12.31.3"
+BUILD_ID = "2026.12.31.4"
 
 # 扫描状态（单例内存标记）
 SCAN_STATE = {
@@ -615,7 +615,7 @@ def _rollback_tech_change(conn, cid: int) -> None:
 
 
 def _apply_adopt_edits(cid: int, body: dict) -> list[str]:
-    """把「加入清单」弹窗里用户填的字段先写回频道，返回实际更新的字段名。
+    """把「纳入清单」弹窗里用户填的字段先写回频道，返回实际更新的字段名。
 
     规则（沿用后台既有约定）：
       - 只填了**名称** → tvg-id / tvg-name 同步为该名称，显示名按
@@ -667,7 +667,7 @@ def enable_channel(cid: int, body: Optional[dict] = None):
     新增：若回放来源里存在对应回放数据，**自动注入 catchup 参数**。
     分辨率变化：保留探测到的新分辨率，清除变化标记。
 
-    body（可选，「加入清单」弹窗提交）支持字段：
+    body（可选，「纳入清单」弹窗提交）支持字段：
       remark_name / display_name / tvg_id / tvg_name / group_title
     ——先落库再纳入，保证回放匹配用的是新名称。
     """
@@ -1070,7 +1070,7 @@ def benchmark_scan_adopt(body: dict):
     frozen = _maybe_auto_freeze()
     return {"ok": True, "adopted": len(adopted), "skipped": skipped,
             "marked": marked, "items": adopted, "frozen": frozen,
-            "msg": f"已加入在用清单 {len(adopted)} 条"
+            "msg": f"已纳入清单 {len(adopted)} 条"
                    + (f"，扫描清单标记入库 {marked} 条" if marked else "")}
 
 
@@ -1241,7 +1241,7 @@ def delete_channel(cid: int, backup: int = 0):
                 log_change("unlist", f"退库 #{cid} {label} 时写扫描清单失败：{e}")
     if row["source"] == "m3u":
         log_change("delete", f"#{cid} {label} "
-                   + ("已彻底删除（失效）" if is_dead else "已退库（迁移到未入库清单）")
+                   + ("已彻底删除（失效）" if is_dead else "已退库（迁移到未入库频道）")
                    + ("（已备份）" if backup else "（未备份）"))
     frozen = _maybe_auto_freeze()
     return {"ok": True, "frozen": frozen, "backup": backup_info,
@@ -2014,7 +2014,7 @@ def update_config(body: ConfigUpdate):
 
 @router.post("/api/tg/test")
 def tg_test():
-    """TG 测试通知：模拟频道新增/失效/异常三类示例（备注「测试」）。"""
+    """Telegram 测试通知：模拟频道新增/失效/异常三类示例（备注「测试」）。"""
     from ..notify.telegram import test_notify
     res = test_notify()
     if res.get("results") and res["results"][0].get("skipped"):
@@ -2024,7 +2024,7 @@ def tg_test():
     if not res.get("ok"):
         return {"ok": False, "msg": "发送失败，请检查 Token / Chat ID 是否正确",
                 "results": res["results"]}
-    log_change("tg-test", f"发送 TG 测试通知 {res.get('count', 0)} 条")
+    log_change("tg-test", f"发送 Telegram 测试通知 {res.get('count', 0)} 条")
     return {"ok": True, "msg": f"已发送 {res.get('count', 0)} 条测试通知",
             "results": res["results"]}
 

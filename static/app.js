@@ -252,9 +252,9 @@ async function exportChannels() {
   p.set("page", "1"); p.set("size", "5000");
   const data = await api("/api/channels?" + p.toString());
   downloadCsv(`在用清单-${_ts()}.csv`,
-    ["#", "标准名称", "备注名称", "显示名", "分组", "分辨率", "视频", "音频", "声道", "帧率", "动态范围", "回放", "状态", "最后在线", "地址"],
+    ["#", "标准名称", "备注名称（显示名）", "内部备注", "分组", "分辨率", "视频编码", "音频编码", "声道", "帧率", "动态范围", "回放", "状态", "最后在线", "地址"],
     (data.items || []).map((c, i) => [
-      i + 1, c.tvg_name || c.norm_name || "", c.remark_name || "", c.display_name || "",
+      i + 1, c.tvg_name || c.norm_name || "", c.display_name || "", c.remark_name || "",
       c.group_title || "", c.resolution || "", c.video_codec || "",
       c.audio_codec || "", c.audio_channels || "", c.frame_rate || "",
       c.hdr || "",
@@ -267,7 +267,7 @@ async function exportChannels() {
 async function exportCandidates() {
   const data = await api("/api/channels?change=1&page=1&size=5000");
   downloadCsv(`扫描变化-${_ts()}.csv`,
-    ["#", "类型", "名称", "分辨率", "视频", "音频", "声道", "帧率", "动态范围", "回放", "地址"],
+    ["#", "类型", "频道名称", "分辨率", "视频编码", "音频编码", "声道", "帧率", "动态范围", "回放", "地址"],
     (data.items || []).map((c, i) => [
       i + 1,
       c.change_type === "new" ? "新增" : c.change_type === "res" ? "参数变化" : "失效",
@@ -286,7 +286,7 @@ async function exportBenchmark() {
   p.set("page", "1"); p.set("size", "5000");
   const data = await api("/api/benchmark-scan?" + p.toString());
   downloadCsv(`扫描清单未入库-${_ts()}.csv`,
-    ["#", "备注名称", "分辨率", "视频", "音频", "声道", "帧率", "动态范围", "状态", "地址"],
+    ["#", "频道名称", "分辨率", "视频编码", "音频编码", "声道", "帧率", "动态范围", "状态", "地址"],
     (data.items || []).map((c, i) => [
       i + 1, c.remark_name || "", c.resolution || "", c.video_codec || "",
       c.audio_codec || "", c.audio_channels || "", c.frame_rate || "",
@@ -593,7 +593,7 @@ function showGroupPicker(n, groups) {
       `<div class="fieldblock"><label>选择已有分组
         <select id="gp-sel"><option value="">— 选择 —</option>${opts}</select></label>
         <label style="margin-top:10px">或输入新分组名
-        <input id="gp-new" placeholder="如：央视高清 / 地方卫视 / 本地频道"></label>
+        <input id="gp-new" placeholder="如：高清频道 / 地方频道 / 本地频道"></label>
         <p class="hint">留空表示归入「未分组」。</p></div>`;
     const act = $("#modal-actions");
     act.innerHTML = "";
@@ -1173,8 +1173,8 @@ async function editScanItem(url) {
         ${tech ? `<span>技术参数</span><code>${esc(tech)}</code>` : ""}
         <span>状态</span><code>${esc(c.status || "未探测")}</code>
       </div>
-      <label>备注名称（remark_name）
-        <input id="si-name" value="${escAttr(c.remark_name || "")}" placeholder="例如：CCTV1 综合"></label>
+      <label>频道名称（remark_name）
+        <input id="si-name" value="${escAttr(c.remark_name || "")}" placeholder="例如：示例频道"></label>
       <label>分组（group-title，入库前预设）
         ${groupFieldHTML("si-group", groups, c.group_title || "", "— 请选择分组 —")}</label>
       <p class="hint">这里只改「扫描清单未入库」的名称与分组，不动分辨率 / 音视频等扫描结果。
@@ -1233,7 +1233,7 @@ async function delScanUrl(url) {
   loadBenchmarkScan(); loadStats();
 }
 
-/* 加入在用清单：先弹编辑框（名称 / 显示名 / tvg-id / tvg-name / 分组），
+/* 纳入清单：先弹编辑框（频道名称 / 备注名称 / tvg-id / 标准名称 / 分组），
    提交后再进入在用清单。名称会同步 tvg-id 与 tvg-name，显示名留空则自动拼。 */
 async function adoptCand(id) {
   let c = {};
@@ -1261,15 +1261,15 @@ async function adoptCand(id) {
         ${isRes ? `<span>参数变化</span><code>${techDiffs(c).map(d => `${d.label} ${d.old}→${d.new}`).join(" · ")}</code>` : ""}
       </div>
       <label>频道名称（remark_name）
-        <input id="ad-name" value="${escAttr(sugName || "")}" placeholder="例如：CCTV1 综合"
+        <input id="ad-name" value="${escAttr(sugName || "")}" placeholder="例如：示例频道"
           oninput="adoptPreview()"></label>
-      <label>显示名（display_name）留空 = 自动生成
+      <label>备注名称（显示名）留空 = 自动生成
         <input id="ad-display" value="${escAttr(c.display_name || "")}"
           placeholder="留空自动生成：名称-分辨率-视频-音频_声道"
           oninput="adoptPreview()"></label>
       <label>tvg-id（留空 = 与频道名称一致）
         <input id="ad-tvgid" value="${escAttr(c.tvg_id || "")}"></label>
-      <label>tvg-name（留空 = 与频道名称一致）
+      <label>标准名称（tvg-name，留空 = 与频道名称一致）
         <input id="ad-tvgname" value="${escAttr(c.tvg_name || "")}"></label>
       <label>分组（group-title）
         ${groupFieldHTML("ad-group", groups,
@@ -1283,11 +1283,11 @@ async function adoptCand(id) {
 
   window.__adoptCtx = c;      // 供实时预览用
   const pr = showModal({      // 先不 await：让弹窗渲染出来再初始化预览
-    title: isRes ? `保留新分辨率并更新 #${id}` : `加入在用清单 #${id}`,
+    title: isRes ? `保留新分辨率并更新 #${id}` : `纳入清单 #${id}`,
     body, html: true, wide: true,
     buttons: [
       { label: "取消", value: null },
-      { label: isRes ? "确认保留" : "加入清单", value: "ok", cls: "primary" },
+      { label: isRes ? "确认保留" : "纳入清单", value: "ok", cls: "primary" },
     ],
   });
   adoptPreview();
@@ -1305,7 +1305,7 @@ async function adoptCand(id) {
     const r = await api(`/api/channels/${id}/enable`, {
       method: "POST", body: JSON.stringify(payload),
     });
-    toast(r.msg || "已加入在用清单");
+    toast(r.msg || "已纳入清单");
     if (r.catchup_injected) toast(`已自动注入回放：${r.catchup_slug || ""}`);
     if (r.frozen) toast(`已自动固化基准 v${r.frozen.version}`);
   } catch (e) {
@@ -1314,7 +1314,7 @@ async function adoptCand(id) {
   loadCandidates(); loadStats(); loadChannels();
 }
 
-/* 加入清单弹窗里的显示名实时预览 */
+/* 纳入清单弹窗里的备注名称实时预览 */
 function adoptPreview() {
   const c = window.__adoptCtx || {};
   const el = $("#ad-preview");
@@ -1372,22 +1372,22 @@ async function ignoreNewCand(id) {
         ${tech ? `<span>技术参数</span><code>${esc(tech)}</code>` : ""}
       </div>
       <label>频道名称（remark_name）
-        <input id="ad-name" value="${escAttr(sugName || "")}" placeholder="例如：CCTV1 综合"
+        <input id="ad-name" value="${escAttr(sugName || "")}" placeholder="例如：示例频道"
           oninput="adoptPreview()"></label>
-      <label>显示名（display_name）留空 = 自动生成
+      <label>备注名称（显示名）留空 = 自动生成
         <input id="ad-display" value="${escAttr(c.display_name || "")}"
           placeholder="留空自动生成：名称-分辨率-视频-音频_声道"
           oninput="adoptPreview()"></label>
       <label>tvg-id（留空 = 与频道名称一致）
         <input id="ad-tvgid" value="${escAttr(c.tvg_id || "")}"></label>
-      <label>tvg-name（留空 = 与频道名称一致）
+      <label>标准名称（tvg-name，留空 = 与频道名称一致）
         <input id="ad-tvgname" value="${escAttr(c.tvg_name || "")}"></label>
       <label>分组（group-title）
         ${groupFieldHTML("ad-group", groups,
           c.group_title && c.group_title !== "待分组" ? c.group_title : "",
           "留空则不指定分组")}</label>
       <div class="adopt-preview" id="ad-preview"></div>
-      <p class="hint">该频道不纳入在用清单，将**转入扫描清单**并出现在
+      <p class="hint">该频道不纳入清单，将**转入扫描清单**并出现在
         「扫描清单未入库」列表。填个名称方便后续识别即可。</p>
     </div>`;
 
@@ -1431,7 +1431,7 @@ async function deleteLive(id, type) {
   const r = await api(`/api/channels/${id}`, { method: "DELETE" });
   toast(r.frozen
     ? (isDead ? `已彻底删除，并自动固化基准 v${r.frozen.version}` : `已退库，并自动固化基准 v${r.frozen.version}`)
-    : (isDead ? "已彻底删除" : "已退库（迁移到未入库清单）"));
+    : (isDead ? "已彻底删除" : "已退库（迁移到未入库频道）"));
   loadCandidates(); loadStats(); loadChannels();
 }
 
@@ -1588,7 +1588,7 @@ async function copyText(text, label = "已复制") {
 // 供详情弹窗里的按钮调用（HTML 内联需要全局可见）
 window.copyText = copyText;
 
-/* 频道详情：展示一级页面看不到的参数（播放地址/回看地址等），每项可复制 */
+/* 频道详情：展示一级页面看不到的参数（播放地址/回放地址等），每项可复制 */
 async function showDetail(id) {
   let c;
   try { c = await api(`/api/channels/${id}`); }
@@ -1792,7 +1792,7 @@ async function delCh(id) {
   if (v !== "bk" && v !== "nobk") return;
   const bk = v === "bk" ? 1 : 0;
   const r = await api(`/api/channels/${id}?backup=${bk}`, { method: "DELETE" });
-  toast(bk ? "已备份并退库" : "已退库（迁移到未入库清单）");
+  toast(bk ? "已备份并退库" : "已退库（迁移到未入库频道）");
   loadChannels(); loadStats(); loadBenchmarkScan?.();
   if (r && r.frozen) { toast("频道变化已处理完成，已自动固化基准"); loadBaseline?.(); }
 }
@@ -2097,7 +2097,7 @@ function _sourceFormHtml(name, kind, path) {
         <option value="remote" ${kind === "remote" ? "selected" : ""}>远程订阅</option>
       </select></label>
       <label>地址 / 路径 <input id="src-path" value="${escAttr(path)}"
-        placeholder="本地：容器内路径（如 源数据/catchup.m3u）；远程：http(s)://…"></label>
+        placeholder="本地：容器内路径（如 /app/源数据/catchup.m3u）；远程：http(s)://…"></label>
       <p class="hint">本地文件需放在容器可访问的路径（默认挂载的 源数据/ 目录即可）。</p>
     </div>`;
 }
@@ -2535,10 +2535,10 @@ async function delBaseline(version) {
   loadBaseline();
 }
 
-/* TG 测试通知 */
+/* Telegram 测试通知 */
 async function tgTest() {
   const v = await showModal({
-    title: "发送 TG 测试通知",
+    title: "发送 Telegram 测试通知",
     body: "将向已配置的 Telegram 推送三条示例消息（新增 / 失效 / 异常，均备注「测试」）。\n\n"
       + "请确认设置里的 Bot Token 与 Chat ID 已保存。",
     buttons: [

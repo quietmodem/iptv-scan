@@ -29,7 +29,7 @@ def _channel_row_dict(row) -> dict:
     return dict(row)
 
 
-# 新增频道的显示名统一走 scanner.build_display（与「加入清单」弹窗、后台改名同一条拼装规则），
+# 新增频道的备注名称统一走 scanner.build_display（与「纳入清单」弹窗、后台改名同一条拼装规则），
 # 避免多份实现不一致。见 _build_display 的委托。
 def _build_display(ch: dict) -> str:
     """为新增频道拼装规范显示名（委托 scanner.build_display）。"""
@@ -65,7 +65,7 @@ def _fmt_extinf(ch: dict) -> str:
         return base
 
     # 新增频道：按后台定制名称 + 扫描参数拼装
-    # 后台改过名时，tvg-id / tvg-name / 显示名统一用 remark_name
+    # 后台改过名时，tvg-id / tvg-name / 备注名称统一用 remark_name
     remark = ch.get("remark_name") or ""
     orig_name = ch.get("tvg_name") or ""
     if remark and remark != orig_name:

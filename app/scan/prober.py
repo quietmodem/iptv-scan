@@ -13,7 +13,7 @@ from typing import Optional
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
 
 # 多音轨时的**优选顺序**（分数越高越优先）。
-# 排序规则：声道数 × 10 + 编码档次分 —— 即「先比声道数，再比编码」。
+# 排序规则：声道 × 10 + 编码档次分 —— 即「先比声道，再比编码」。
 # 例：AC3 5.1(6声道,6分)=66  >  MP2 2.0(2声道,2分)=22 → 选 AC3 5.1
 _AUDIO_CODEC_RANK = {
     "TRUEHD": 10, "MLP": 10, "DTS-HD": 9, "DTS": 7,

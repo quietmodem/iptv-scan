@@ -495,7 +495,7 @@ tr[draggable="true"]:hover{background:#f8f9ff}
 .scanprog-text{margin-top:6px;font-size:12px;color:#4b5563}
 .scanprog-text b{color:#111827}
 
-/* 加入清单弹窗：技术参数行与显示名预览 */
+/* 纳入清单弹窗：技术参数行与备注名称预览 */
 .adopt-tech{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;
   margin-bottom:10px;font-size:12px;color:#6b7280}
 .adopt-tech code{background:rgba(0,0,0,.05);border-radius:6px;padding:2px 7px;

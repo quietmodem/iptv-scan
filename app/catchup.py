@@ -117,7 +117,7 @@ def parse_catchup_entries(text: str, days: Optional[int] = None) -> list[dict]:
         full = build_catchup_url(e.url, e.attrs.get("catchup-source", ""))
         # 模式归一（2026-10-12）：catchup_source 存的是**完整回放地址**
         # （build_catchup_url 已把直播地址拼好）。若沿用源里的 append，
-        # 播放器会把该完整地址再拼一次直播地址 → 回看无法播放。
+        # 播放器会把该完整地址再拼一次直播地址 → 回放无法播放。
         # 故绝对 http(s) 地址一律注入为 default（默认/覆盖模式）。
         if full.lower().startswith(("http://", "https://")):
             cap_mode = "default"

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <title>IPTV 扫源工具 · 后台</title>
-<link rel="stylesheet" href="/static/style.css?v=202612313">
+<link rel="stylesheet" href="/static/style.css?v=202612314">
 </head>
 <body>
 <header>
@@ -110,7 +110,7 @@
         <div class="tablewrap">
           <table>
             <thead><tr>
-              <th>#</th><th>类型</th><th>名称</th><th>分辨率</th><th>视频</th><th>音频</th>
+              <th>#</th><th>类型</th><th>频道名称</th><th>分辨率</th><th>视频编码</th><th>音频编码</th>
               <th>声道</th><th>帧率</th><th>动态范围</th><th>地址</th><th>回放</th><th>操作</th>
             </tr></thead>
             <tbody id="cand-tbody"></tbody>
@@ -154,8 +154,8 @@
           <table>
             <thead><tr>
               <th class="col-chk"><input type="checkbox" id="b-chk-all" title="全选本页"></th>
-              <th>#</th><th>备注名称</th><th>分辨率</th><th>视频</th><th>音频</th>
-              <th>声道</th><th>帧率</th><th>动态范围</th><th>状态</th><th>地址</th><th>xlsx标记</th>
+              <th>#</th><th>频道名称</th><th>分辨率</th><th>视频编码</th><th>音频编码</th>
+              <th>声道</th><th>帧率</th><th>动态范围</th><th>状态</th><th>地址</th><th>原始表标记</th>
               <th>操作</th>
             </tr></thead>
             <tbody id="bench-tbody"></tbody>
@@ -306,7 +306,7 @@
         <button id="btn-all-view" class="btn">显示</button>
       </div>
 
-      <h3>输出数据</h3>
+      <h3>输出文件</h3>
       <p class="hint">「下载」保存 m3u；「显示」以纯文本查看。</p>
       <div class="sharebox">
         <input id="outfile-name" readonly value="multicast.m3u">
@@ -405,6 +405,6 @@
   </div>
 </div>
 
-<script src="/static/app.js?v=202612313"></script>
+<script src="/static/app.js?v=202612314"></script>
 </body>
 </html>

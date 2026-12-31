@@ -43,12 +43,12 @@ def build_message(report: dict) -> str:
 
 
 def push(report: dict) -> dict:
-    """推送 TG 消息。未配置则跳过。"""
+    """推送 Telegram 消息。未配置则跳过。"""
     cfg = load_config()
     token = (cfg.get("tg_bot_token") or "").strip()
     chat_id = (cfg.get("tg_chat_id") or "").strip()
     if not token or not chat_id:
-        return {"ok": False, "skipped": True, "reason": "未配置 TG Token/ChatID"}
+        return {"ok": False, "skipped": True, "reason": "未配置 Telegram Token/Chat ID"}
 
     new_n = report.get("new_count", 0)
     off_n = report.get("offline", [])
@@ -84,7 +84,7 @@ def _send_raw(text: str, kind: str = "test") -> dict:
     chat_id = (cfg.get("tg_chat_id") or "").strip()
     if not token or not chat_id:
         return {"ok": False, "skipped": True, "message": text,
-                "reason": "未配置 TG Token/ChatID"}
+                "reason": "未配置 Telegram Token/Chat ID"}
     try:
         resp = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",

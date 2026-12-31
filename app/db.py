@@ -341,7 +341,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
     # 回放模式归一（2026-10-12，幂等）：
     # catchup_source 库内存的是**完整回放地址**（见 catchup.build_catchup_url），
-    # 而 append 模式会让播放器把该地址再拼一次直播地址 → 回看无法播放。
+    # 而 append 模式会让播放器把该地址再拼一次直播地址 → 回放无法播放。
     # 因此凡 catchup_source 为绝对 http(s) 的条目，模式一律记为 default。
     for _t in ("channel", "catchup_entry"):
         try:
