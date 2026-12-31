@@ -516,3 +516,8 @@ tr[draggable="true"]:hover{background:#f8f9ff}
 .cap-src-table td{overflow:hidden;text-overflow:ellipsis}
 .cap-src-table td.ops{overflow:visible}
 .cap-src-table td.url{max-width:none}
+
+/* ---- 弹窗背景滚动锁定 ---- */
+body.modal-open{overflow:hidden}
+.modal{overscroll-behavior:contain}
+.modal-body{overscroll-behavior:contain}

@@ -50,13 +50,23 @@ function showModal({ title = "提示", body, buttons = [], html = false, wide = 
     });
     const act = $("#modal-actions");
     act.innerHTML = "";
+    const close = value => {
+      modal.style.display = "none";
+      document.body.classList.remove("modal-open");
+      document.body.style.paddingRight = "";
+      resolve(value);
+    };
     buttons.forEach(b => {
       const el = document.createElement("button");
       el.className = "btn " + (b.cls || "");
       el.textContent = b.label;
-      el.onclick = () => { modal.style.display = "none"; resolve(b.value); };
+      el.onclick = () => close(b.value);
       act.appendChild(el);
     });
+    // 背景滚动锁定：弹窗打开时页面不跟随滚动，补滚动条宽度防布局跳动
+    const sbw = window.innerWidth - document.documentElement.clientWidth;
+    if (sbw > 0) document.body.style.paddingRight = sbw + "px";
+    document.body.classList.add("modal-open");
     modal.style.display = "flex";
   });
 }
